@@ -2,8 +2,9 @@ apiVersion: argoproj.io/v1alpha1
 kind: Rollout
 metadata:
   name: sample-app
+  namespace: default
 spec:
-  replicas: 4
+  replicas: 3
   selector:
     matchLabels:
       app: sample-app
@@ -17,14 +18,22 @@ spec:
         image: nginx:1.25
         ports:
         - containerPort: 80
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
   strategy:
     canary:
       steps:
       - setWeight: 20
-      - pause: {duration: 30s}
+      - pause: {duration: 20s}
+      - setWeight: 40
+      - pause: {duration: 20s}
       - analysis:
           templates:
           - templateName: success-rate
-      - setWeight: 50
-      - pause: {duration: 30s}
+      - setWeight: 60
+      - pause: {duration: 20s}
       - setWeight: 100
