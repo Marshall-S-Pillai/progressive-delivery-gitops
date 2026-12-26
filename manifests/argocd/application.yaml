@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: progressive-delivery-demo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Marshall-S-Pillai/progressive-delivery-gitops.git
+    targetRevision: HEAD
+    path: manifests/rollouts
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
